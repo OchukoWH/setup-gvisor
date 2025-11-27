@@ -29,38 +29,3 @@ EOF
 exit 
 
 sudo systemctl restart containerd
-
-#Install the RuntimeClass for gVisor:
-cat <<EOF | kubectl apply -f -
-apiVersion: node.k8s.io/v1
-kind: RuntimeClass
-metadata:
-  name: gvisor
-handler: runsc
-EOF
-
-#Verify gvisor is listed as a runtimeclass:
-kubectl get runtimeclass
-
-#Create a POD and use gVisor runtime class
-cat <<EOF | kubectl  apply -f -
-kind: Pod
-apiVersion: v1
-metadata:
-  name: myapp
-spec:
-  containers:
-  - image: nginx
-    name: nginx-frontend
-EOF
-
-#Run "dmseg". This is Linux utility for displaying the messages that flow within the kernel ring buffer.
-dmesg
-
-kubectl exec -it myapp -- sh
-#Run desg inside the POD
-dmesg
-exit
-
-#Cleanup
-kubectl delete pod myapp
